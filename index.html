@@ -171,6 +171,25 @@ h2.section { margin-top: 28px; font-family: var(--display); font-weight: 400; fo
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .social { min-height: 48px; border-radius: 6px; font-size: 14px; font-weight: 700; border: 2px dashed var(--ink); background: transparent; color: var(--ink); }
 .social.on { border-style: solid; background: var(--hi); }
+/* linked social accounts: a paper card with a real link out, and an Edit button */
+.soc-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.soc-card { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 4px; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--accent); }
+.soc-plat { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #4A4A4A; }
+.soc-handle { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soc-open, .soc-edit { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 2px solid var(--ink); font: 700 14px/1 'Archivo', sans-serif; color: var(--ink); text-decoration: none; }
+.soc-open { background: var(--hi); box-shadow: 2px 2px 0 var(--ink); }
+.soc-edit { background: #fff; }
+/* the platform's own player (YouTube, Spotify, SoundCloud), framed like a flyer */
+.embed { margin-top: 12px; border: 2.5px solid var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--neon-yellow, #FFF200); background: #000; overflow: hidden; }
+.embed iframe { display: block; width: 100%; border: 0; }
+.embed.video iframe { aspect-ratio: 16 / 9; height: auto; }
+/* social chips on a reel's flyer card */
+.soc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.soc-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; padding: 0 9px; border-radius: 4px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 700 12px/1 var(--mono); text-transform: uppercase; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .soc-open:hover, .soc-chip:hover { background: var(--accent); }
+  .soc-edit:hover { background: var(--hi); }
+}
 .vid { height: 110px; border-radius: 3px; display: flex; align-items: center; justify-content: center; color: var(--ink); border: 2px solid var(--ink); }
 .audio { grid-column: span 2; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 3px; background: var(--s1); border: 2px solid var(--ink); }
 .audio > div:first-child { border: 2px solid var(--ink); }
@@ -486,6 +505,58 @@ h1.title.ransom { display: block; max-width: 80%; font-size: inherit; line-heigh
 }
 @keyframes twinkle { 0%, 100% { opacity: .95; transform: rotate(var(--r, 0deg)) scale(1); } 50% { opacity: .45; transform: rotate(calc(var(--r, 0deg) + 25deg)) scale(.75); } }
 
+/* ---------------------------------------------------------------
+   Desktop (1024 px and wider): the same app and the same accounts,
+   laid out for a big screen. Header across the top, tabs become a
+   sidebar, lists become poster walls, sheets become centered dialogs.
+   Phones and narrow windows keep the phone layout above.
+   --------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  body { display: block; }
+  .app {
+    width: 100vw; height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0;
+    display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  }
+  .header { grid-column: 1 / -1; grid-row: 1; height: 74px; padding: 0 28px; }
+  .content { grid-column: 2; grid-row: 2; background: var(--scraps) 0 0 / 560px auto repeat, var(--wall); }
+  .app:not(:has(> .tabbar)) .content { grid-column: 1 / -1; }   /* sign-in: no sidebar */
+
+  /* the tab bar becomes a sidebar edged with hazard tape */
+  .tabbar { grid-column: 1; grid-row: 2; height: auto; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 26px 14px;
+    border-top-width: 0; border-right: 6px solid; border-image: var(--hazard) 6; }
+  .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 54px; padding: 0 18px; border-radius: 6px; font-size: 13px; }
+  .tab.on { background: rgba(255, 31, 142, .14); }
+  .tab.on::after { top: 12px; bottom: 12px; left: 0; width: 5px; height: auto; transform: none; }
+  @media (hover: hover) { .tab:hover:not(.on) { background: rgba(255, 255, 255, .06); color: #fff; } }
+
+  /* content sits in a centered column up to ~1160 px wide */
+  .content .scroll { padding-left: max(var(--gut, 0px), calc((100% - 1160px) / 2)) !important; padding-right: max(var(--gut, 0px), calc((100% - 1160px) / 2)) !important; }
+  .content .scroll.pad { --gut: 28px; padding-top: 34px !important; }
+  /* sign-in and profile setup: a centered form */
+  .content [data-keep="gate"], .content [data-keep="setup"] { padding-left: max(28px, calc((100% - 470px) / 2)) !important; padding-right: max(28px, calc((100% - 470px) / 2)) !important; }
+
+  /* lists of flyers become a wall of posters */
+  .flyers { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 26px 20px !important; align-items: start; }
+  .flyers.rows { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px !important; }
+  .types { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1000px; }
+  .grid3 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cover { height: 220px; }
+  .map-slot { height: min(64vh, 660px); }
+
+  /* reels: a tall phone-shaped column in the middle, the wall on both sides */
+  .reel { width: min(500px, 100%); margin: 0 auto; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
+
+  /* sheets become a centered dialog that pops in */
+  .sheet { left: 50%; right: auto; top: 50%; bottom: auto; width: min(560px, calc(100vw - 48px)); max-height: 86vh;
+    transform: translate(-50%, -50%); border-radius: 8px; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--accent); }
+  .overlay.enter .sheet { animation: sheet-pop .32s cubic-bezier(.25, .9, .35, 1) both; }
+  @keyframes sheet-pop { from { opacity: 0; transform: translate(-50%, -46%) rotate(-1deg) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+  /* confirmation stickers land bottom-center */
+  .toast { left: 50%; right: auto; width: min(440px, calc(100vw - 48px)); margin-left: calc(min(440px, 100vw - 48px) / -2); bottom: 32px; }
+  .toast.top { top: 96px; bottom: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -567,11 +638,71 @@ function withDist(g) {
 var PURPOSES = ['Fill-in for a show', 'Opening act', 'Backing band', 'Join my act', 'Jam / session'];
 
 var SOCIALS = [
-  { k: 'ig', label: 'Instagram' },
-  { k: 'yt', label: 'YouTube' },
-  { k: 'sp', label: 'Spotify' },
-  { k: 'sc', label: 'SoundCloud' }
+  { k: 'ig', label: 'Instagram', hint: 'Type @yourname, or paste your profile link.' },
+  { k: 'yt', label: 'YouTube', hint: 'Type @yourchannel, or paste a channel, video or playlist link. A video or playlist plays right on your profile.' },
+  { k: 'sp', label: 'Spotify', hint: 'In Spotify tap Share → Copy link on your artist page, a track or an album, and paste it here. It plays right on your profile.' },
+  { k: 'sc', label: 'SoundCloud', hint: 'Type @yourname, or paste a profile or track link. It plays right on your profile.' }
 ];
+var SOCIAL_OF = { instagram: 'ig', youtube: 'yt', spotify: 'sp', soundcloud: 'sc' };
+function socialLabel(k) { return SOCIALS.filter(function (x) { return x.k === k; })[0].label; }
+
+// Turn what someone typed (@name, a bare name, or a link) into a clean link for that platform.
+// Returns { url } or { error } with a message to show.
+function normalizeSocial(k, raw) {
+  var s = String(raw || '').trim(), label = socialLabel(k);
+  if (!s) return { error: 'Type your ' + label + ' name or paste a link.' };
+  var looksLikeLink = /\//.test(s) || /\.(com|be)\b/i.test(s);
+  if (!looksLikeLink) {
+    if (!/^@?[A-Za-z0-9._-]{1,60}$/.test(s)) return { error: 'That doesn’t look like ' + (/^[AEIOU]/.test(label) ? 'an ' : 'a ') + label + ' name.' };
+    if (k === 'sp') return { error: 'Spotify needs a link: tap Share → Copy link in Spotify and paste it here.' };
+    var h = s.replace(/^@/, '');
+    return { url: k === 'ig' ? 'https://www.instagram.com/' + h + '/' : k === 'yt' ? 'https://www.youtube.com/@' + h : 'https://soundcloud.com/' + h };
+  }
+  var u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return { error: 'That link doesn’t look right. Check it and try again.' }; }
+  var host = u.hostname.toLowerCase().replace(/^(www|m)\./, '');
+  var ok = { ig: /^instagram\.com$/, yt: /^(youtube\.com|youtu\.be|music\.youtube\.com)$/, sp: /^open\.spotify\.com$/, sc: /^(soundcloud\.com|on\.soundcloud\.com)$/ }[k];
+  if (!ok.test(host)) return { error: k === 'sp' && /spotify\.link$/.test(host) ? 'Open that link once in your browser, then copy the open.spotify.com address it lands on.' : 'That isn’t ' + (/^[AEIOU]/.test(label) ? 'an ' : 'a ') + label + ' link.' };
+  if (k === 'sp' && !/\/(artist|track|album|playlist|episode|show)\/[A-Za-z0-9]+/.test(u.pathname)) return { error: 'Use the link to your Spotify artist page, a track, an album or a playlist.' };
+  u.protocol = 'https:';
+  return { url: u.toString() };
+}
+
+// What to show for a saved link: a short name (@handle, "Track"...) and, when the platform
+// allows it, a player to embed. Links on other sites (like the demo's example.com) just get a link.
+function socialInfo(k, url) {
+  var u;
+  try { u = new URL(url); } catch (e) { return { handle: url, embed: null }; }
+  var host = u.hostname.toLowerCase().replace(/^(www|m)\./, '');
+  var parts = u.pathname.split('/').filter(Boolean);
+  var info = { handle: host + (parts.length ? '/' + parts.join('/') : ''), embed: null, height: 0 };
+  if (k === 'ig' && host === 'instagram.com' && parts[0]) info.handle = '@' + parts[0];
+  if (k === 'yt' && /youtu/.test(host)) {
+    var id = host === 'youtu.be' ? parts[0] : parts[0] === 'watch' ? u.searchParams.get('v') : /^(shorts|embed|live)$/.test(parts[0] || '') ? parts[1] : null;
+    var list = u.searchParams.get('list');
+    if (id && /^[\w-]{6,20}$/.test(id)) { info.embed = 'https://www.youtube-nocookie.com/embed/' + id; info.handle = 'Video'; }
+    else if (list && /^[\w-]+$/.test(list)) { info.embed = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + list; info.handle = 'Playlist'; }
+    else if (parts[0] && parts[0].charAt(0) === '@') info.handle = parts[0];
+    info.video = true;
+  }
+  var sp = k === 'sp' && host === 'open.spotify.com' && u.pathname.match(/\/(?:intl-[a-z-]+\/)?(artist|track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
+  if (sp) { info.embed = 'https://open.spotify.com/embed/' + sp[1] + '/' + sp[2]; info.height = 152; info.handle = sp[1].charAt(0).toUpperCase() + sp[1].slice(1); }
+  if (k === 'sc' && host === 'soundcloud.com' && parts[0]) {
+    info.embed = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/' + parts.join('/')) + '&color=%23ff1f8e&auto_play=false&show_comments=false&visual=false';
+    info.height = 166; info.handle = '@' + parts[0];
+  }
+  return info;
+}
+
+// Small link chips for a list of { platform, url } (used on reels, so venues can check an artist out)
+function socialChips(list) {
+  var chips = (list || []).map(function (s) {
+    var k = SOCIAL_OF[s.platform];
+    if (!k) return '';
+    return '<a class="soc-chip" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(socialLabel(k)) + ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
+  }).join('');
+  return chips ? '<div class="soc-chips">' + chips + '</div>' : '';
+}
 
 // Icons (24x24 stroke icons)
 function icon(paths, size, sw) {
@@ -834,7 +965,7 @@ function venueGigsView() {
     '</div>' +
     '<h2 class="section" style="margin-top:32px">Your gigs</h2>' + (mine.length ? ' <span class="scrawl" style="margin-left:8px">← tap one to see who applied</span>' : '') +
     (mine.length === 0 ? '<p class="sub" style="font-size:14px;margin-top:10px">Nothing posted yet. Pick a type above to post your first gig.</p>' : '') +
-    '<div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">' + list + '</div>' +
+    '<div class="flyers rows" style="margin-top:12px;display:flex;flex-direction:column;gap:10px">' + list + '</div>' +
     '</div>';
 }
 
@@ -895,7 +1026,7 @@ function artistGigsView() {
     gigsViewSwitch() +
     '<div style="padding:0 20px;margin-top:20px"><h1 class="title display ransom">' + ransom('Gigs near you') + '</h1><span class="scrawl" style="margin-top:6px">fresh this week!</span></div>' +
     '<div class="row noscroll" role="group" aria-label="Filter gigs" style="margin-top:14px;padding:0 20px">' + filters + '</div>' +
-    '<div style="margin-top:16px;padding:0 20px;display:flex;flex-direction:column;gap:12px">' +
+    '<div class="flyers" style="margin-top:16px;padding:0 20px;display:flex;flex-direction:column;gap:12px">' +
       (shown.length === 0 ? '<p class="sub" style="padding:8px 0">' + empty + '</p>' : '') +
       cards + '</div></div>';
 }
@@ -985,10 +1116,10 @@ function musiciansView() {
     '<p class="hand" style="margin-top:6px">Bands needing a singer, singers needing a band.</p>' +
     '<button class="post-cta" data-act="openCollab"><span class="ic">' + icon(IC.plus, 22, 2.4) + '</span>' +
       '<b style="font-size:16px">Post what you need</b></button>' +
-    (mine.length ? '<h2 class="section">Your posts</h2><div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">' + myPosts + '</div>' : '') +
+    (mine.length ? '<h2 class="section">Your posts</h2><div class="flyers rows" style="margin-top:12px;display:flex;flex-direction:column;gap:10px">' + myPosts + '</div>' : '') +
     '</div>' +
     '<div class="row noscroll" role="group" aria-label="Filter posts" style="margin-top:20px;padding:0 20px">' + filters + '</div>' +
-    '<div style="margin-top:16px;padding:0 20px;display:flex;flex-direction:column;gap:12px">' +
+    '<div class="flyers" style="margin-top:16px;padding:0 20px;display:flex;flex-direction:column;gap:12px">' +
       (others.length === 0 ? '<p class="sub" style="padding:8px 0">No posts like that in range. Try a wider range or another filter.</p>' : '') +
       cards + '</div></div>';
 }
@@ -1230,6 +1361,7 @@ function reelsView() {
         '<div style="font-size:14px;font-weight:600">' + esc(r.line) + ' · ' + esc(r.where) + '</div>' +
         '<div style="font-size:14px;line-height:1.4;color:var(--mute)">' + esc(r.caption) + '</div>' +
         (r.url && r.mediaKind === 'audio' ? '<audio controls src="' + esc(r.url) + '" style="width:100%"></audio>' : '') +
+        socialChips(r.socials) +
         (r.mine ? '<div class="status">Your reel</div>' : '<button class="reel-cta' + (done ? ' done' : '') + '" data-act="cta" data-id="' + r.id + '"' + (done && isVenue && r.kind === 'artist' ? ' disabled' : '') + '>' + (done ? after : base) + '</button>') +
       '</div>' +
       '<button class="heart' + (liked ? ' on' : '') + (fresh.liked === r.id ? ' pop' : '') + '" aria-label="Like ' + esc(r.name) + '" aria-pressed="' + liked + '" data-act="like" data-id="' + r.id + '">' + heart(liked) + '</button>' +
@@ -1247,10 +1379,27 @@ function reelsView() {
 
 function artistProfileView() {
   var a = api.me.artist;
-  var socials = SOCIALS.map(function (d) {
-    var on = !!state.linked[d.k];
-    return '<button class="social' + (on ? ' on' : '') + '" data-act="openSocial" data-val="' + d.k + '">' + (on ? d.label + ' · Linked' : '+ Link ' + d.label) + '</button>';
-  }).join('');
+  // linked accounts: a real link out, plus a player when the platform allows one
+  var linkedCards = '', embeds = '', unlinked = '';
+  SOCIALS.forEach(function (d) {
+    var url = state.linked[d.k];
+    if (!url) {
+      unlinked += '<button class="social" data-act="openSocial" data-val="' + d.k + '">+ Link ' + d.label + '</button>';
+      return;
+    }
+    var info = socialInfo(d.k, url);
+    linkedCards += '<div class="soc-card">' +
+      '<div style="min-width:0;flex:1"><div class="soc-plat">' + esc(d.label) + '</div><div class="soc-handle">' + esc(info.handle) + '</div></div>' +
+      '<a class="soc-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open <span aria-hidden="true">↗</span><span class="sr-only"> ' + esc(d.label) + ' (opens in a new tab)</span></a>' +
+      '<button class="soc-edit" data-act="openSocial" data-val="' + d.k + '" aria-label="Change ' + esc(d.label) + ' link">Edit</button></div>';
+    if (info.embed) {
+      embeds += '<div class="embed' + (info.video ? ' video' : '') + '"><iframe src="' + esc(info.embed) + '" title="' + esc(d.label) + ' player" loading="lazy"' +
+        (info.height ? ' height="' + info.height + '"' : '') +
+        ' allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+    }
+  });
+  var socials = (linkedCards ? '<div class="soc-list">' + linkedCards + '</div>' : '') + embeds +
+    (unlinked ? '<div class="grid2" style="margin-top:12px">' + unlinked + '</div>' : '');
   var heights = [8, 16, 11, 20, 13, 18, 9, 15, 20, 12, 17, 8, 14, 19, 10, 16];
   var bars = heights.map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join('');
   // your videos and audio (same tiles as before; the files themselves come with uploads)
@@ -1278,8 +1427,7 @@ function artistProfileView() {
       (a.bio ? '<p style="margin-top:12px;font-size:15px;line-height:1.5;color:var(--text)">' + esc(a.bio) + '</p>' : '') +
       accountLine() +
       myEventsView() +
-      '<h2 class="section">Socials &amp; music</h2>' +
-      '<div class="grid2" style="margin-top:12px">' + socials + '</div>' +
+      '<h2 class="section">Socials &amp; music</h2>' + socials +
       '<h2 class="section">Portfolio</h2>' +
       '<div class="grid2" style="margin-top:12px">' + portfolio +
         '<button class="dashed" style="min-height:64px" data-act="openUpload" data-val="video">+ Add video</button>' +
@@ -1413,8 +1561,8 @@ function socialSheet(k) {
   var d = SOCIALS.filter(function (x) { return x.k === k; })[0];
   var linked = !!state.linked[k];
   return '<h2 id="sheet-title" tabindex="-1" class="display" style="font-size:24px;font-weight:700;letter-spacing:-0.5px">' + (linked ? '' : 'Link ') + esc(d.label) + '</h2>' +
-    '<p style="margin-top:4px;font-size:14px;color:var(--mute)">Paste the link to your ' + esc(d.label) + ' page. Venues can open it from your profile.</p>' +
-    input('socialUrl', 'LINK', 'url', 'https://…', 'url') +
+    '<p style="margin-top:4px;font-size:14px;color:var(--mute)">' + esc(d.hint) + ' Venues see it on your profile and your reels.</p>' +
+    input('socialUrl', 'YOUR ' + d.label.toUpperCase(), 'text', k === 'sp' ? 'https://open.spotify.com/artist/…' : '@yourname or a link', 'url') +
     '<button class="btn" style="margin-top:18px;min-height:52px;border-radius:26px;font-size:17px" data-act="saveSocial" data-val="' + k + '"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Saving…' : 'Save link') + '</button>' +
     (linked ? '<button class="btn ghost" style="margin-top:10px" data-act="removeSocial" data-val="' + k + '"' + (state.busy ? ' disabled' : '') + '>Remove link</button>' : '') +
     cancelBtn('Cancel');
@@ -1925,11 +2073,12 @@ function act(name, el) {
       openSheet({ kind: 'social', platform: val }, el);
       break;
     case 'saveSocial': {
-      var url = (state.fields.socialUrl || '').trim();
-      if (!/^https?:\/\/\S+\.\S+/.test(url)) { showToast('Paste the full link, starting with https://'); break; }
+      // accepts @name, a bare name, or a link, and checks it belongs to the right platform
+      var norm = normalizeSocial(val, state.fields.socialUrl);
+      if (norm.error) { showToast(norm.error); break; }
       var PLATFORM = { ig: 'instagram', yt: 'youtube', sp: 'spotify', sc: 'soundcloud' };
-      var label = SOCIALS.filter(function (x) { return x.k === val; })[0].label;
-      save_(api.setSocial(PLATFORM[val], url), function () { closeSheet(); showToast(label + ' linked.'); });
+      var label = socialLabel(val);
+      save_(api.setSocial(PLATFORM[val], norm.url), function () { closeSheet(); showToast(label + ' linked.'); });
       return;
     }
     case 'removeSocial': {

@@ -71,6 +71,13 @@
   function applicant(a) {
     return { id: a.id, name: a.name, line: artistLine(a.act_type, a.genres), where: milesFrom(a.lat, a.lng), bg: bgFor(a.id) };
   }
+  // Sample media that ships with the site (media/sample/). Add a path here when you add a file.
+  var SAMPLE_FILES = {
+    'sample/mara-loft.mp4': true, 'sample/mara-rooftop.mp4': true, 'sample/kestrel.mp4': true,
+    'sample/loose-ends.mp4': true, 'sample/eli-park.mp4': true,
+    'sample/rusty-anchor.jpg': true, 'sample/velvet-room.jpg': true, 'sample/cafe-lune.jpg': true
+  };
+
   var SHOW_FOR = 4 * 3600e3;   // a show counts as current until 4 hours after it starts (same as live_shows)
 
   var api = {
@@ -241,9 +248,12 @@
     // -------------------------------------------------------------
     // Reels: the feed, and what you've liked / followed / saved / invited
     // -------------------------------------------------------------
-    // Public link to an uploaded file. Sample rows ("sample/...") have no file.
+    // Public link to a file. Uploads live in Supabase Storage. The demo's sample rows
+    // ("sample/...") are free stock clips shipped with the site in media/sample/
+    // (credits in media/CREDITS.md); a sample path without a file there returns null.
     mediaUrl: function (path) {
-      if (!path || /^sample\//.test(path)) return null;
+      if (!path) return null;
+      if (/^sample\//.test(path)) return SAMPLE_FILES[path] ? 'media/' + path : null;
       return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
     },
     loadReels: function () {
@@ -269,6 +279,18 @@
           }).map(function (x) { x.where = x.mine ? x.town : (milesFrom(x.lat, x.lng) || x.town); return x; }),
           liked: set(r[1], 'media_id'), following: set(r[2], 'artist_id'), saved: set(r[3], 'venue_id'), invited: set(r[4], 'artist_id')
         };
+      }).then(function (out) {
+        // each artist reel carries that artist's social links, so venues can check them out
+        var ids = out.reels.filter(function (x) { return x.kind === 'artist'; }).map(function (x) { return x.ownerId; })
+          .filter(function (id, i, all) { return all.indexOf(id) === i; });
+        out.reels.forEach(function (x) { x.socials = []; });
+        if (!ids.length) return out;
+        return sb.from('social_links').select('artist_id, platform, url').in('artist_id', ids).then(check).then(function (rows) {
+          out.reels.forEach(function (x) {
+            if (x.kind === 'artist') x.socials = rows.filter(function (s) { return s.artist_id === x.ownerId; });
+          });
+          return out;
+        });
       });
     },
     like: function (mediaId, on) {
@@ -312,7 +334,8 @@
     },
     removeMedia: function (item) {
       return sb.from('media').delete().eq('id', item.id).then(check).then(function () {
-        if (api.mediaUrl(item.storage_path)) return sb.storage.from('media').remove([item.storage_path]).then(check);
+        // sample clips ship with the site, so there is no storage file to remove
+        if (item.storage_path && !/^sample\//.test(item.storage_path)) return sb.storage.from('media').remove([item.storage_path]).then(check);
       });
     },
 

@@ -15,7 +15,11 @@ A clickable prototype of a gig marketplace for musicians, DJs, singers, and venu
 - **Profiles**: artists get a portfolio and linkable socials; venues get a photo grid and stage details.
 - **Accounts**: sign up as an artist or a venue (email + password), then create your profile (name, what you do or book, styles, town). **Profile → My events** shows your upcoming bookings, past events, and what's still waiting (your applications, or your open gigs and how many applied).
 
-Everything is stored in Supabase (see [`db/`](db/README.md)); `api.js` holds every database call. Uploads (videos, audio, venue photos, up to 50 MB each) go to Supabase Storage; choose **Show in Reels** to put one in the feed. Likes, Follow, Save venue, Invite to a gig and social links are saved to your account. The sample reels from the demo have no files, so they show a colored card instead of a video.
+Everything is stored in Supabase (see [`db/`](db/README.md)); `api.js` holds every database call. Uploads (videos, audio, venue photos, up to 50 MB each) go to Supabase Storage; choose **Show in Reels** to put one in the feed. Likes, Follow, Save venue, Invite to a gig and social links are saved to your account.
+
+- **Sample reels play real footage**: free stock clips and photos from Pexels, shipped with the site in `media/sample/` (creators and links in [`media/CREDITS.md`](media/CREDITS.md)). The people shown are stock models; the artists and venues are fictional. To add one, drop the file in `media/sample/` and list its path in `SAMPLE_FILES` in `api.js`.
+- **Social links work for real**: type `@yourname` or paste a link for Instagram, YouTube, Spotify or SoundCloud (the app checks it belongs to that platform). Your profile shows each as a card with **Open ↗**, and a YouTube video or playlist, a Spotify artist, track or album, or a SoundCloud profile or track plays right on the profile. Artist reels show the same links, so venues can check an act out. Instagram has no public player, so it's a link only; full "Log in with Instagram" would need a Meta developer app and Business/Creator accounts.
+- **Desktop version**: on screens 1024 px and wider the same app (same accounts) gets a desktop layout: tabs in a sidebar, gigs and posts as a multi-column poster wall, a bigger map, Reels in a center column, and pop-ups as centered dialogs. Phones keep the phone layout.
 
 ## Demo the full flow (about 2 minutes)
 
