@@ -185,6 +185,17 @@ h2.section { margin-top: 28px; font-family: var(--display); font-weight: 400; fo
 .embed.video iframe { aspect-ratio: 16 / 9; height: auto; }
 /* social chips on a reel's flyer card */
 .soc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+/* "Just looking?" demo logins on the sign-in screen (on the dark wall) */
+.demo-box { margin-top: 28px; padding: 16px; border: 2.5px dashed var(--neon-yellow, #FFF200); border-radius: 4px; }
+.demo-btn { min-height: 48px; font-size: 17px; }
+.demo-note { margin-top: 10px; font-size: 13px; line-height: 1.4; color: var(--mute); }
+/* About & credits (on paper) */
+.credits { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.credits p { margin: 8px 0 0; }
+.credits h3.label { margin: 18px 0 0; }
+.credits ul { margin: 8px 0 0; padding-left: 18px; }
+.credits li { margin-top: 6px; }
+.credits a { color: var(--ink); font-weight: 700; text-decoration: underline wavy var(--accent); text-underline-offset: 3px; }
 .soc-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; padding: 0 9px; border-radius: 4px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 700 12px/1 var(--mono); text-transform: uppercase; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
   .soc-open:hover, .soc-chip:hover { background: var(--accent); }
@@ -1469,13 +1480,14 @@ function venueProfileView() {
 // "Signed in as … · Sign out", right under your name on Profile
 function accountLine() {
   return '<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
-    '<span style="font-size:13px;color:var(--mute)">Signed in as ' + esc(api.me.email) + '</span>' +
+    '<span style="font-size:13px;color:var(--mute)">Signed in as ' + esc(api.me.email) + (api.isDemo(api.me.email) ? ' (shared sample account)' : '') + '</span>' +
     '<button class="link" data-act="signOut">Sign out</button></div>';
 }
 
 function signOutLink() {
-  return '<div style="margin-top:28px;text-align:center"><p class="sub" style="margin:0;font-size:13px">Signed in as ' + esc(api.me.email) + '</p>' +
-    '<button class="link" data-act="signOut">Sign out</button></div>';
+  return '<div style="margin-top:28px;text-align:center"><p class="sub" style="margin:0;font-size:13px">Signed in as ' + esc(api.me.email) + (api.isDemo(api.me.email) ? ' (shared sample account)' : '') + '</p>' +
+    '<button class="link" data-act="signOut">Sign out</button>' +
+    '<div><button class="link" data-act="openCredits">About &amp; credits</button></div></div>';
 }
 
 // "My events": upcoming bookings, past events, and what's still waiting.
@@ -1512,10 +1524,48 @@ function myEventsView() {
       'Nothing yet. Shows you play or host will show up here.');
 }
 
+// About & credits: what's real, what's sample, and who made the media, map and fonts.
+// Keep MEDIA_CREDITS in step with media/CREDITS.md.
+var MEDIA_CREDITS = [
+  ['Mara Voss, “Live at the loft”', 'Woman singing with a sax player', 'Yan Krukau', 'https://www.pexels.com/video/woman-singing-while-a-man-is-playing-saxophone-8994829/'],
+  ['Mara Voss, “Rooftop session”', 'Woman singing with an acoustic guitar', 'ArtHouse Studio', 'https://www.pexels.com/video/a-woman-singing-while-playing-an-acoustic-guitar-8265165/'],
+  ['DJ Kestrel', 'DJ adjusting levels on the deck', 'Necip Duman', 'https://www.pexels.com/video/dj-adjusting-sound-levels-on-deck-36318376/'],
+  ['The Loose Ends', 'Bassist playing in a show', 'Artem Podrez', 'https://www.pexels.com/video/musician-playing-the-bass-in-a-show-6273831/'],
+  ['Eli Park', 'Man singing with a guitar', 'Tima Miroshnichenko', 'https://www.pexels.com/video/man-singing-and-playing-a-guitar-6671237/'],
+  ['The Rusty Anchor', 'Music bar with guitars and gear', 'Paul Bill', 'https://www.pexels.com/photo/cozy-music-bar-with-guitars-and-equipment-37670360/'],
+  ['Velvet Room', 'People dancing in a neon-lit club', 'Lucas Pezeta', 'https://www.pexels.com/photo/anonymous-people-dancing-in-nightclub-with-neon-illumination-5143166/'],
+  ['Café Lune', 'Café interior with wooden furniture', 'Nam Nguyen', 'https://www.pexels.com/photo/cozy-cafe-interior-with-wooden-furniture-40461732/']
+];
+function extLink(href, text) {
+  return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + text + '<span class="sr-only"> (opens in a new tab)</span></a>';
+}
+function creditsSheet() {
+  var media = MEDIA_CREDITS.map(function (c) {
+    return '<li><b>' + esc(c[0]) + '</b><br>' + esc(c[1]) + ', by ' + extLink(c[3], esc(c[2])) + '</li>';
+  }).join('');
+  return '<h2 id="sheet-title" tabindex="-1" class="display" style="font-size:24px;letter-spacing:-0.5px">About &amp; credits</h2>' +
+    '<div class="credits">' +
+      '<p>Stagecall is a class project prototype: a gig marketplace for local artists and venues in Arkansas. Accounts, gigs, bookings and uploads are real and saved to the database.</p>' +
+      '<h3 class="label">Sample artists and venues</h3>' +
+      '<p>The sample artists and venues (Mara Voss, DJ Kestrel, The Loose Ends, Eli Park, The Corner Stage, The Rusty Anchor and the rest) are made up for the demo. The towns are real.</p>' +
+      '<h3 class="label">Sample videos and photos</h3>' +
+      '<p>Stock footage and photos from ' + extLink('https://www.pexels.com', 'Pexels') + ', free to use under the ' + extLink('https://www.pexels.com/license/', 'Pexels license') + '. <b>The people shown are stock models, not the artists or venues named in the app.</b></p>' +
+      '<ul>' + media + '</ul>' +
+      '<p>Videos, photos and links that people add to their own profiles belong to them.</p>' +
+      '<h3 class="label">AI</h3>' +
+      '<p>None of the videos, photos or sample data in the app are AI-generated. Parts of the code and design were made with help from an AI assistant (Claude); the team’s AI log records how it was used.</p>' +
+      '<h3 class="label">Map, data and fonts</h3>' +
+      '<p>Map by ' + extLink('https://leafletjs.com', 'Leaflet') + '. Map tiles &copy; Esri, HERE, Garmin. Map data &copy; ' + extLink('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors') + '. ' +
+        'Accounts and data: ' + extLink('https://supabase.com', 'Supabase') + '. Fonts from Google Fonts: Anton, Archivo, Space Mono, Caveat and Unbounded.</p>' +
+    '</div>' +
+    cancelBtn('Close');
+}
+
 function sheetView() {
   if (!state.sheet) return '';
   var k = state.sheet.kind;
-  var body = k === 'review' ? reviewSheet(findGig(state.sheet.id))
+  var body = k === 'credits' ? creditsSheet()
+    : k === 'review' ? reviewSheet(findGig(state.sheet.id))
     : k === 'collab' ? collabSheet()
     : k === 'social' ? socialSheet(state.sheet.platform)
     : k === 'upload' ? uploadSheet(state.sheet.mediaKind)
@@ -1718,7 +1768,23 @@ function gateView() {
     input('password', 'PASSWORD', 'password', up ? 'At least 8 characters' : '', up ? 'new-password' : 'current-password') +
     '<button class="btn" style="margin-top:22px;min-height:52px;border-radius:26px;font-size:17px" data-act="' + (up ? 'signUp' : 'signIn') + '"' + (state.busy ? ' disabled' : '') + '>' +
       (state.busy ? 'One sec…' : (up ? 'Create account' : 'Sign in')) + '</button>' +
+    // for the instructor and the class screening: look around without making an account
+    (up ? '' :
+      '<div class="demo-box">' +
+        '<p class="label">Just looking?</p>' +
+        '<p class="hand" style="margin-top:4px">Try it with a sample account, no sign-up needed.</p>' +
+        '<div class="grid2" style="margin-top:12px">' +
+          '<button class="btn ghost demo-btn" data-act="demo" data-val="artist"' + (state.busy ? ' disabled' : '') + '>Try as an artist</button>' +
+          '<button class="btn ghost demo-btn" data-act="demo" data-val="venue"' + (state.busy ? ' disabled' : '') + '>Try as a venue</button>' +
+        '</div>' +
+        '<p class="demo-note">Artist: Mara Voss, a singer in Fayetteville. Venue: The Corner Stage. Sample accounts are shared, so anyone can see what you do in them.</p>' +
+      '</div>') +
+    creditsLink() +
     '</div>';
+}
+
+function creditsLink() {
+  return '<div style="margin-top:18px;text-align:center"><button class="link" data-act="openCredits">About &amp; credits</button></div>';
 }
 
 function profileSetupView() {
@@ -1759,8 +1825,11 @@ function view() {
     var gateKey = 'gate/' + state.auth + '/' + state.authMode;
     var gateEnter = gateKey !== lastScreen;   // animate only on arrival, not when a chip is tapped
     lastScreen = gateKey;
-    return headerView() + '<main class="content' + (gateEnter ? ' enter' : '') + '">' + gate + '</main>' +
-      (state.toast ? '<div class="toast' + (fresh.toast ? ' slap' : '') + '" aria-hidden="true">' + esc(state.toast) + '</div>' : '');
+    var gateInert = state.sheet ? ' inert' : '';   // About & credits can open over the sign-in screen
+    return '<div' + gateInert + ' style="display:contents">' + headerView() + '</div>' +
+      '<main class="content' + (gateEnter ? ' enter' : '') + '"' + gateInert + '>' + gate + '</main>' +
+      sheetView() +
+      (state.toast ? '<div class="toast' + (state.sheet ? ' top' : '') + (fresh.toast ? ' slap' : '') + '" aria-hidden="true">' + esc(state.toast) + '</div>' : '');
   }
   var isVenue = state.role === 'venue';
   var screen = '';
@@ -1961,6 +2030,28 @@ function act(name, el) {
         .catch(function (e) { state.busy = false; failed(e); render(); });
       return;
     }
+    // "Try as an artist / a venue": sign in to a shared sample account
+    case 'demo': {
+      if (!api.demoReady(val)) {
+        // no demo password set up yet (see DEMO in api.js): fill in the email so a teammate can finish
+        state.fields = { email: api.demoEmail(val), password: '' };
+        showToast('The sample login isn’t switched on yet. Ask the Stagecall team for the demo password.');
+        focusNext = null;
+        break;
+      }
+      state.busy = true;
+      render();
+      api.signInDemo(val)
+        .then(enterApp)
+        .then(function () {
+          state.busy = false; state.fields = {}; state.picks = {}; state.tab = 'gigs';
+          showToast(val === 'venue' ? 'You’re The Corner Stage, a sample venue. Look around!' : 'You’re Mara Voss, a sample artist. Look around!');
+          render();
+        })
+        .catch(function (e) { state.busy = false; failed(e); render(); });
+      return;
+    }
+    case 'openCredits': openSheet({ kind: 'credits' }, el); break;
     case 'saveProfile': {
       var f = state.fields, p = state.picks;
       var name_ = (f.name || '').trim();

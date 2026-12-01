@@ -71,6 +71,17 @@
   function applicant(a) {
     return { id: a.id, name: a.name, line: artistLine(a.act_type, a.genres), where: milesFrom(a.lat, a.lng), bg: bgFor(a.id) };
   }
+  // Demo accounts for the "Try as an artist / a venue" buttons, so the instructor and the
+  // class screening can get in without making an account.
+  // TO SWITCH THEM ON: give these two sample accounts a demo-only password in Supabase
+  // (Authentication -> Users; never anyone's real password) and put it below. This file is
+  // public, so anyone can then use these two accounts; row-level security still keeps them
+  // to their own data. While a password is '', the button just fills in the email.
+  var DEMO = {
+    artist: { email: 'mara-voss@example.com', password: '' },
+    venue: { email: 'corner-stage@example.com', password: '' }
+  };
+
   // Sample media that ships with the site (media/sample/). Add a path here when you add a file.
   var SAMPLE_FILES = {
     'sample/mara-loft.mp4': true, 'sample/mara-rooftop.mp4': true, 'sample/kestrel.mp4': true,
@@ -95,6 +106,11 @@
     signIn: function (email, password) {
       return sb.auth.signInWithPassword({ email: email, password: password }).then(check);
     },
+    // One-tap demo logins ("Try as an artist / a venue" on the sign-in screen)
+    demoEmail: function (kind) { return DEMO[kind] && DEMO[kind].email; },
+    demoReady: function (kind) { return !!(DEMO[kind] && DEMO[kind].password); },
+    isDemo: function (email) { return email === DEMO.artist.email || email === DEMO.venue.email; },
+    signInDemo: function (kind) { return api.signIn(DEMO[kind].email, DEMO[kind].password); },
     // role ('artist' | 'venue') and display name go into the account; the
     // sign-up trigger copies them into profiles.
     signUp: function (email, password, role, displayName) {
