@@ -10,7 +10,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <!-- Supabase (the database and sign-in), then api.js: every database call the app makes -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
-<script src="api.js"></script>
+<!-- bump ?v= whenever api.js changes, so browsers never pair a new page with an old saved api.js --><script src="api.js?v=2026-12-01"></script>
 <style>
 /* ---------------------------------------------------------------
    Stagecall look: a wall of local gig flyers.
@@ -1480,12 +1480,12 @@ function venueProfileView() {
 // "Signed in as … · Sign out", right under your name on Profile
 function accountLine() {
   return '<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
-    '<span style="font-size:13px;color:var(--mute)">Signed in as ' + esc(api.me.email) + (api.isDemo(api.me.email) ? ' (shared sample account)' : '') + '</span>' +
+    '<span style="font-size:13px;color:var(--mute)">Signed in as ' + esc(api.me.email) + (api.isDemo && api.isDemo(api.me.email) ? ' (shared sample account)' : '') + '</span>' +
     '<button class="link" data-act="signOut">Sign out</button></div>';
 }
 
 function signOutLink() {
-  return '<div style="margin-top:28px;text-align:center"><p class="sub" style="margin:0;font-size:13px">Signed in as ' + esc(api.me.email) + (api.isDemo(api.me.email) ? ' (shared sample account)' : '') + '</p>' +
+  return '<div style="margin-top:28px;text-align:center"><p class="sub" style="margin:0;font-size:13px">Signed in as ' + esc(api.me.email) + (api.isDemo && api.isDemo(api.me.email) ? ' (shared sample account)' : '') + '</p>' +
     '<button class="link" data-act="signOut">Sign out</button>' +
     '<div><button class="link" data-act="openCredits">About &amp; credits</button></div></div>';
 }
@@ -2032,9 +2032,9 @@ function act(name, el) {
     }
     // "Try as an artist / a venue": sign in to a shared sample account
     case 'demo': {
-      if (!api.demoReady(val)) {
+      if (!api.demoReady || !api.demoReady(val)) {
         // no demo password set up yet (see DEMO in api.js): fill in the email so a teammate can finish
-        state.fields = { email: api.demoEmail(val), password: '' };
+        state.fields = { email: api.demoEmail ? api.demoEmail(val) : '', password: '' };
         showToast('The sample login isn’t switched on yet. Ask the Stagecall team for the demo password.');
         focusNext = null;
         break;
